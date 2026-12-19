@@ -1,6 +1,6 @@
 /*
  * ProFTPD - mod_aws AWS signatures
- * Copyright (c) 2016-2017 TJ Saunders
+ * Copyright (c) 2016-2026 TJ Saunders
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -13,8 +13,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Suite 500, Boston, MA 02110-1335, USA.
+ * along with this program; if not, see <https://www.gnu.org/licenses/>.
  *
  * As a special exemption, TJ Saunders and other respective copyright holders
  * give permission to link this program with OpenSSL, and distribute the
@@ -46,7 +45,7 @@ static const char *get_errors(pool *p) {
   BIO *bio = NULL;
   char *data = NULL;
   long datalen;
-  const char *error_data = NULL, *str = "(unknown)";
+  const char *error_data = NULL, *text = "(unknown)";
   int error_flags = 0;
 
   /* Use ERR_print_errors() and a memory BIO to build up a string with
@@ -76,16 +75,16 @@ static const char *get_errors(pool *p) {
   }
 
   datalen = BIO_get_mem_data(bio, &data);
-  if (data) {
-    data[datalen] = '\0';
-    str = pstrdup(p, data);
+  if (data != NULL &&
+      datalen > 0) {
+    text = pstrndup(p, data, datalen - 1);
   }
 
   if (bio != NULL) {
     BIO_free(bio);
   }
 
-  return str;
+  return text;
 }
 
 /* Step 1: Create canonical request
